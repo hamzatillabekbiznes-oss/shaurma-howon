@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<title>HOWON — админка</title>
+<style>
+:root{--bg:#14161c;--panel:#1d2029;--line:#2c303b;--text:#e8e9ee;--muted:#8a8f9c;--acc:#f58634;--red:#e0483a;--green:#3fb46a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{width:100%;background:#111318;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 12px;font:inherit}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;text-transform:uppercase;letter-spacing:.5px}
+.btn{background:var(--acc);color:#1a0f08;border:none;padding:10px 18px;border-radius:9px;font-weight:700}
+.btn.sec{background:var(--line);color:var(--text)}
+.btn.del{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btn:disabled{opacity:.5}
+/* Login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lbox{background:var(--panel);padding:34px;border-radius:16px;width:min(360px,100%);border:1px solid var(--line)}
+.lbox h1{font-size:30px;letter-spacing:3px;color:var(--acc);margin-bottom:4px}
+.lbox p{color:var(--muted);font-size:13px;margin-bottom:12px}
+.err{color:var(--red);font-size:13px;margin-top:8px;min-height:18px}
+/* App */
+#app{display:none;min-height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.top h1{font-size:20px;letter-spacing:2px;color:var(--acc)}
+.nav{display:flex;gap:4px;flex:1;overflow-x:auto}
+.nav button{background:none;border:none;color:var(--muted);padding:9px 14px;border-radius:8px;font-weight:600;white-space:nowrap;position:relative}
+.nav button.on{background:var(--line);color:var(--text)}
+.badge{background:var(--red);color:#fff;font-size:11px;border-radius:9px;padding:1px 6px;margin-left:5px}
+main{padding:22px;max-width:1150px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+.head h2{font-size:22px}
+.list{display:grid;gap:10px}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:14px;align-items:center}
+.thumb{width:64px;height:64px;border-radius:10px;background:#2a2d36;flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.row .info{flex:1;min-width:0}
+.row .info b{display:block}
+.row .info small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:12px;padding:3px 10px;border-radius:12px;font-weight:700}
+.pill.on{background:rgba(63,180,106,.15);color:var(--green)}
+.pill.off{background:rgba(224,72,58,.15);color:var(--red)}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{display:none}
+.switch span{position:absolute;inset:0;background:var(--line);border-radius:13px;transition:.2s}
+.switch span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+span{background:var(--green)}
+.switch input:checked+span:before{transform:translateX(20px)}
+.order{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.order .oh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.order ul{margin:8px 0 8px 18px;color:#c9ccd4}
+.order .meta{color:var(--muted);font-size:13px}
+.order select{width:auto}
+.st-Новый{color:var(--acc)}.st-Готовится{color:#5aa9ff}.st-В\ пути{color:#c88bff}.st-Выполнен{color:var(--green)}.st-Отменён{color:var(--red)}
+/* Chats */
+.chatwrap{display:grid;grid-template-columns:280px 1fr;gap:14px;height:calc(100vh - 170px);min-height:420px}
+.clist{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto}
+.citem{padding:13px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.citem.on{background:var(--line)}
+.citem small{color:var(--muted);display:block}
+.citem .new{color:var(--acc);font-weight:700}
+.cbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.cmsgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:75%;padding:9px 13px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
+.m.client{align-self:flex-start;background:var(--line)}
+.m.admin{align-self:flex-end;background:var(--acc);color:#1a0f08}
+.m time{display:block;font-size:10px;opacity:.6}
+.cform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.cform .btn{flex:none}
+.muted{color:var(--muted);text-align:center;padding:40px}
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(520px,100%);max-height:92vh;overflow:auto}
+.mbox h3{margin-bottom:6px}
+.photo{margin-top:6px;display:flex;gap:12px;align-items:center}
+.photo .prev{width:110px;height:110px;border-radius:12px;background:#2a2d36;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:12px;text-align:center}
+.photo .prev img{width:100%;height:100%;object-fit:cover}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.demo{background:#4d3b05;color:#ffd970;font-size:13px;text-align:center;padding:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:560px}
+@media(max-width:720px){.chatwrap{grid-template-columns:1fr;height:auto}.clist{max-height:220px}.cbox{height:60vh}.top{flex-wrap:wrap}.nav{order:3;width:100%}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" style="display:none">Демо-режим: пароль <b>howon2026</b>, данные только в этом браузере. Для настоящей защиты подключите Firebase (README).</div>
+
+<div id="login">
+  <form class="lbox" id="loginForm">
+    <h1>HOWON</h1>
+    <p>Панель управления шаурмичной</p>
+    <label>Пароль</label><input name="pass" type="password" autocomplete="current-password" required>
+    <button class="btn" style="width:100%;margin-top:16px">Войти</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<div id="app">
+  <div class="top">
+    <h1>HOWON</h1>
+    <div class="nav" id="nav">
+      <button data-v="orders" class="on">📦 Заказы<span class="badge" id="bOrders" hidden></span></button>
+      <button data-v="chats">💬 Чаты<span class="badge" id="bChats" hidden></span></button>
+      <button data-v="products">🌯 Товары</button>
+      <button data-v="tabs">📑 Вкладки</button>
+      <button data-v="settings">⚙️ Настройки</button>
+    </div>
+    <a href="index.html" target="_blank" class="btn sec" style="text-decoration:none">Сайт ↗</a>
+    <button class="btn sec" id="logout">Выйти</button>
+  </div>
+
+  <main>
+    <section class="view on" id="v-orders">
+      <div class="head"><h2>Заказы</h2>
+        <select id="orderFilter" style="width:auto"><option value="">Все</option><option>Новый</option><option>Готовится</option><option>В пути</option><option>Выполнен</option><option>Отменён</option></select></div>
+      <div class="list" id="orders"></div>
+    </section>
+
+    <section class="view" id="v-chats">
+      <div class="head"><h2>Чаты с клиентами</h2></div>
+      <div class="chatwrap">
+        <div class="clist" id="clist"></div>
+        <div class="cbox">
+          <div class="cmsgs" id="cmsgs"><p class="muted">Выберите чат слева</p></div>
+          <form class="cform" id="cform"><input id="cinput" placeholder="Ответ клиенту…" maxlength="500" disabled autocomplete="off"><button class="btn" disabled id="csend">Отправить</button></form>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-products">
+      <div class="head"><h2>Товары</h2><button class="btn" id="addProduct">+ Добавить товар</button></div>
+      <div class="list" id="products"></div>
+    </section>
+
+    <section class="view" id="v-tabs">
+      <div class="head"><h2>Вкладки сайта</h2><button class="btn" id="addTab">+ Новая вкладка</button></div>
+      <p style="color:var(--muted);margin-bottom:14px;font-size:14px">Каждая вкладка — кнопка в верхнем меню сайта со своим текстом и фото (например, «Где мы», «Акции», «О нас»).</p>
+      <div class="list" id="tabsList"></div>
+    </section>
+
+    <section class="view" id="v-settings">
+      <div class="head"><h2>Настройки</h2></div>
+      <form class="card" id="settingsForm">
+        <label>Название</label><input name="name" maxlength="40">
+        <label>Слоган на главной</label><input name="slogan" maxlength="80">
+        <label>Телефон</label><input name="phone" maxlength="30">
+        <label>Адрес</label><input name="address" maxlength="120">
+        <label>Часы работы</label><input name="hours" maxlength="60">
+        <div class="mfoot"><button class="btn">Сохранить</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<!-- Редактор товара/вкладки -->
+<div class="modal" id="modal">
+  <form class="mbox" id="mform">
+    <h3 id="mtitle">Товар</h3>
+    <div id="mfields"></div>
+    <label>Фото</label>
+    <div class="photo">
+      <div class="prev" id="prev">нет фото</div>
+      <div style="display:grid;gap:6px">
+        <input type="file" accept="image/*" id="file" style="display:none">
+        <button type="button" class="btn sec" onclick="document.getElementById('file').click()">Загрузить фото</button>
+        <button type="button" class="btn del" id="rmPhoto">Убрать фото</button>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button type="button" class="btn del" id="mdel" style="margin-right:auto">Удалить</button>
+      <button type="button" class="btn sec" id="mcancel">Отмена</button>
+      <button class="btn" id="msave">Сохранить</button>
+    </div>
+  </form>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="store.js"></script>
+<script>
+if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) location.replace("https:" + location.href.slice(5));
+const $ = id => document.getElementById(id);
+const fmtTime = t => new Date(t).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+if (Store.mode === "demo") $("demo").style.display = "block";
+
+// ---- Вход ----
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  $("loginErr").textContent = "";
+  try { await Store.login((window.FIREBASE_CONFIG || {}).adminEmail || "", f.get("pass")); }
+  catch (err) { $("loginErr").textContent = "Неверный пароль"; }
+});
+$("logout").onclick = () => Store.logout();
+
+let started = false, unsubs = [];
+Store.onAuth(ok => {
+  $("login").style.display = ok ? "none" : "flex";
+  $("app").style.display = ok ? "block" : "none";
+  if (ok && !started) { started = true; setTimeout(start, 0); }
+  if (!ok && started) { unsubs.forEach(f => typeof f === "function" && f()); unsubs = []; started = false; }
+});
+
+// ---- Навигация ----
+$("nav").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + b.dataset.v));
+});
+
+let products = [], tabs = [], orders = [], chats = [], curChat = null, chatUnsub = null;
+const STATUSES = ["Новый", "Готовится", "В пути", "Выполнен", "Отменён"];
+
+function start() {
+  unsubs.push(Store.onOrders(list => { orders = list; renderOrders(); }));
+  unsubs.push(Store.onChats(list => { chats = list; renderChats(); }));
+  unsubs.push(Store.onProducts(list => { products = list; renderProducts(); }));
+  unsubs.push(Store.onTabs(list => { tabs = list; renderTabs(); }));
+  unsubs.push(Store.onSettings(s => { const f = $("settingsForm").elements; ["name", "slogan", "phone", "address", "hours"].forEach(k => { if (document.activeElement !== f[k]) f[k].value = s[k] || ""; }); }));
+}
+
+// ---- Заказы ----
+$("orderFilter").onchange = () => renderOrders();
+function renderOrders() {
+  const fl = $("orderFilter").value;
+  const list = fl ? orders.filter(o => o.status === fl) : orders;
+  const nNew = orders.filter(o => o.status === "Новый").length;
+  $("bOrders").hidden = !nNew; $("bOrders").textContent = nNew;
+  $("orders").innerHTML = list.length ? list.map(o => `
+    <div class="order">
+      <div class="oh"><b>${esc(o.name)} · <a href="tel:${esc(String(o.phone).replace(/[^\d+]/g, ""))}" style="color:var(--acc)">${esc(o.phone)}</a></b>
+        <span class="meta">${fmtTime(o.createdAt)}</span></div>
+      <div class="meta">${esc(o.type)}${o.address ? " · " + esc(o.address) : ""}</div>
+      <ul>${(o.items || []).map(i => `<li>${esc(i.name)} × ${Number(i.qty) || 0} — ${money(i.price * i.qty)}</li>`).join("")}</ul>
+      ${o.comment ? `<div class="meta">💬 ${esc(o.comment)}</div>` : ""}
+      <div class="oh" style="margin:10px 0 0;align-items:center">
+        <b style="font-size:18px">${money(o.total)}</b>
+        <span><select data-oid="${esc(o.id)}" class="st-${esc(o.status)}">${STATUSES.map(s => `<option ${s === o.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+        <button class="btn del" data-odel="${esc(o.id)}" style="padding:8px 12px;margin-left:6px">🗑</button></span>
+      </div>
+    </div>`).join("") : `<p class="muted">Заказов пока нет</p>`;
+}
+$("orders").addEventListener("change", e => { const s = e.target.closest("select[data-oid]"); if (s) Store.setOrderStatus(s.dataset.oid, s.value); });
+$("orders").addEventListener("click", e => { const b = e.target.closest("[data-odel]"); if (b && confirm("Удалить заказ?")) Store.deleteOrder(b.dataset.odel); });
+
+// ---- Чаты ----
+function renderChats() {
+  const n = chats.filter(c => c.unread).length;
+  $("bChats").hidden = !n; $("bChats").textContent = n;
+  $("clist").innerHTML = chats.length ? chats.map(c => `
+    <div class="citem ${c.id === curChat ? "on" : ""}" data-cid="${esc(c.id)}">
+      <b>${esc(c.name || "Гость")}</b> ${c.unread ? `<span class="new">● новое</span>` : ""}
+      <small>${c.updatedAt ? fmtTime(c.updatedAt) : ""}</small></div>`).join("") : `<p class="muted">Пока никто не писал</p>`;
+}
+$("clist").addEventListener("click", e => {
+  const it = e.target.closest("[data-cid]"); if (!it) return;
+  curChat = it.dataset.cid; renderChats();
+  if (chatUnsub) chatUnsub();
+  $("cinput").disabled = $("csend").disabled = false;
+  chatUnsub = Store.onChatMessages(curChat, msgs => {
+    const box = $("cmsgs");
+    box.innerHTML = msgs.map(m => `<div class="m ${m.from === "admin" ? "admin" : "client"}">${esc(m.text)}<time>${fmtTime(m.at)}</time></div>`).join("") || `<p class="muted">Нет сообщений</p>`;
+    box.scrollTop = box.scrollHeight;
+    const c = chats.find(x => x.id === curChat);
+    if (c && c.unread) Store.markRead(curChat);
+  });
+  $("cinput").focus();
+});
+$("cform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = $("cinput").value.trim(); if (!t || !curChat) return;
+  $("cinput").value = "";
+  try { await Store.sendAdminMsg(curChat, t); } catch (err) { alert("Не отправлено"); }
+});
+
+// ---- Товары ----
+function renderProducts() {
+  $("products").innerHTML = products.length ? products.map(p => {
+    const img = safeImg(p.photo);
+    return `<div class="row">
+      <div class="thumb">${img ? `<img src="${esc(img)}" alt="">` : "🌯"}</div>
+      <div class="info"><b>${esc(p.name)} ${p.tag ? `<small style="display:inline;color:var(--acc)">· ${esc(p.tag)}</small>` : ""}</b><small>${esc(p.desc)}</small><b style="color:var(--acc);margin-top:4px">${money(p.price)}</b></div>
+      <span class="pill ${p.available ? "on" : "off"}">${p.available ? "Есть" : "Нет"}</span>
+      <label class="switch" title="Есть в наличии"><input type="checkbox" data-av="${esc(p.id)}" ${p.available ? "checked" : ""}><span></span></label>
+      <button class="btn sec" data-edit="${esc(p.id)}">✏️</button>
+    </div>`;
+  }).join("") : `<p class="muted">Товаров нет — добавьте первый</p>`;
+}
+$("products").addEventListener("change", e => {
+  const c = e.target.closest("[data-av]"); if (!c) return;
+  const p = products.find(x => x.id === c.dataset.av); if (p) Store.saveProduct({ ...p, available: c.checked });
+});
+$("products").addEventListener("click", e => { const b = e.target.closest("[data-edit]"); if (b) openEditor("product", products.find(x => x.id === b.dataset.edit)); });
+$("addProduct").onclick = () => openEditor("product", null);
+
+// ---- Вкладки ----
+function renderTabs() {
+  $("tabsList").innerHTML = tabs.length ? tabs.map(t => {
+    const img = safeImg(t.photo);
+    return `<div class="row"><div class="thumb">${img ? `<img src="${esc(img)}" alt="">` : "📑"}</div>
+      <div class="info"><b>${esc(t.title)}</b><small>${esc(t.text)}</small></div>
+      <button class="btn sec" data-tedit="${esc(t.id)}">✏️</button></div>`;
+  }).join("") : `<p class="muted">Вкладок нет</p>`;
+}
+$("tabsList").addEventListener("click", e => { const b = e.target.closest("[data-tedit]"); if (b) openEditor("tab", tabs.find(x => x.id === b.dataset.tedit)); });
+$("addTab").onclick = () => openEditor("tab", null);
+
+// ---- Редактор ----
+let edKind = null, edItem = null, edPhoto = "";
+function openEditor(kind, item) {
+  edKind = kind; edItem = item; edPhoto = (item && item.photo) || "";
+  const v = k => esc(item ? item[k] ?? "" : "");
+  if (kind === "product") {
+    $("mtitle").textContent = item ? "Изменить товар" : "Новый товар";
+    $("mfields").innerHTML = `
+      <label>Название</label><input name="name" required maxlength="50" value="${v("name")}">
+      <label>Описание</label><textarea name="desc" rows="3" maxlength="200">${v("desc")}</textarea>
+      <label>Цена, ₸</label><input name="price" type="number" min="0" step="1" required value="${v("price")}">
+      <label>Метка (Хит, Новинка, Острая — необязательно)</label><input name="tag" maxlength="15" value="${v("tag")}">
+      <label style="display:flex;gap:10px;align-items:center;text-transform:none;font-size:14px;color:var(--text)">
+        <input type="checkbox" name="available" style="width:auto" ${!item || item.available ? "checked" : ""}> Есть в наличии</label>`;
+  } else {
+    $("mtitle").textContent = item ? "Изменить вкладку" : "Новая вкладка";
+    $("mfields").innerHTML = `
+      <label>Название кнопки</label><input name="title" required maxlength="25" value="${v("title")}" placeholder="Где мы">
+      <label>Текст</label><textarea name="text" rows="7" maxlength="3000" placeholder="Адрес, как пройти, акции…">${v("text")}</textarea>`;
+  }
+  $("mdel").style.display = item ? "" : "none";
+  showPrev(); $("modal").classList.add("on");
+}
+function showPrev() { const s = safeImg(edPhoto); $("prev").innerHTML = s ? `<img src="${esc(s)}" alt="">` : "нет фото"; }
+$("file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { edPhoto = await compressImage(f); showPrev(); } catch (err) { alert("Не удалось прочитать фото"); }
+  e.target.value = "";
+};
+$("rmPhoto").onclick = () => { edPhoto = ""; showPrev(); };
+const closeModal = () => $("modal").classList.remove("on");
+$("mcancel").onclick = closeModal;
+$("mform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target.elements;
+  $("msave").disabled = true;
+  try {
+    if (edKind === "product") {
+      await Store.saveProduct({ ...(edItem || {}), name: f.name.value.trim(), desc: f.desc.value.trim(), price: Math.max(0, Number(f.price.value) || 0), tag: f.tag.value.trim(), available: f.available.checked, photo: edPhoto });
+    } else {
+      await Store.saveTab({ ...(edItem || {}), title: f.title.value.trim(), text: f.text.value, photo: edPhoto });
+    }
+    closeModal();
+  } catch (err) { console.error(err); alert("Ошибка сохранения: " + err.message); }
+  $("msave").disabled = false;
+});
+$("mdel").onclick = async () => {
+  if (!edItem || !confirm("Удалить навсегда?")) return;
+  await (edKind === "product" ? Store.deleteProduct(edItem.id) : Store.deleteTab(edItem.id));
+  closeModal();
+};
+
+// ---- Настройки ----
+$("settingsForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target.elements, s = {};
+  ["name", "slogan", "phone", "address", "hours"].forEach(k => s[k] = f[k].value.trim());
+  try { await Store.saveSettings(s); alert("Сохранено ✅"); } catch (err) { alert("Ошибка: " + err.message); }
+});
+</script>
+</body>
+</html>

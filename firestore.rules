@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ЗАМЕНИТЕ на email администратора (тот, что создадите в Authentication)
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == "admin@example.com";
+    }
+
+    // Меню, вкладки, настройки: читают все, меняет только админ
+    match /products/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /tabs/{id}     { allow read: if true; allow write: if isAdmin(); }
+    match /site/{id}     { allow read: if true; allow write: if isAdmin(); }
+
+    // Заказы: клиент может только создать, видит и меняет — админ
+    match /orders/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == "Новый"
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 50;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Чаты: у каждого клиента свой, админ видит все
+    match /chats/{uid} {
+      allow read, write: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      match /messages/{m} {
+        allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+        allow create: if isAdmin()
+          || (request.auth != null && request.auth.uid == uid
+              && request.resource.data.from == "client"
+              && request.resource.data.text is string
+              && request.resource.data.text.size() <= 500);
+      }
+    }
+  }
+}

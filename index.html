@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Шаурма №1</title>
+<style>
+:root{--bg:#1a0f08;--cream:#fff6e8;--red:#c8321e;--red2:#9c2010;--orange:#f58634;--gold:#e8a94a;--text:#2a1a0e;--muted:#6b4e35;--green:#2d7a3e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Helvetica Neue',Arial,sans-serif;background:var(--cream);color:var(--text);line-height:1.5}
+button{font-family:inherit}
+nav{position:sticky;top:0;z-index:50;background:rgba(26,15,8,.96);padding:12px 22px;display:flex;gap:16px;align-items:center;border-bottom:2px solid var(--orange)}
+.logo{font-size:20px;font-weight:900;color:var(--gold);white-space:nowrap}
+.tabs{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{color:var(--cream);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:18px;white-space:nowrap}
+.tabs a:hover{background:rgba(255,255,255,.1);color:var(--orange)}
+.cart-btn{background:var(--red);color:#fff;border:none;padding:10px 16px;border-radius:24px;font-weight:700;cursor:pointer;white-space:nowrap}
+.cart-btn b{background:#fff;color:var(--red);border-radius:10px;padding:1px 7px;margin-left:6px;font-size:12px}
+.hero{min-height:70vh;background:linear-gradient(135deg,rgba(26,15,8,.85),rgba(156,32,16,.65)),radial-gradient(circle at 70% 40%,#f58634,transparent 60%),#1a0f08;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--cream);padding:40px 20px}
+.hero h1{font-size:clamp(38px,7vw,72px);font-weight:900;line-height:1.05;margin-bottom:16px}
+.hero p{font-size:18px;opacity:.9;margin-bottom:28px}
+.btn{display:inline-block;padding:14px 28px;border-radius:30px;font-weight:700;text-decoration:none;border:none;cursor:pointer;font-size:16px}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:var(--red2)}
+.btn-ghost{border:2px solid var(--cream);color:var(--cream);background:none;margin-left:8px}
+section{padding:70px 20px}
+.wrap{max-width:1100px;margin:0 auto}
+h2{font-size:36px;font-weight:900;text-align:center;margin-bottom:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(26,15,8,.08);display:flex;flex-direction:column}
+.card .img{height:170px;background:linear-gradient(135deg,var(--orange),var(--red));display:flex;align-items:center;justify-content:center;font-size:70px;position:relative}
+.card .img img{width:100%;height:100%;object-fit:cover}
+.card .tag{position:absolute;top:10px;right:10px;background:var(--gold);color:var(--bg);font-size:11px;font-weight:800;padding:3px 9px;border-radius:10px;text-transform:uppercase}
+.card .body{padding:18px;flex:1;display:flex;flex-direction:column}
+.card h3{font-size:18px;margin-bottom:4px}
+.card .desc{color:var(--muted);font-size:14px;flex:1;margin-bottom:12px}
+.card .foot{display:flex;justify-content:space-between;align-items:center}
+.price{font-size:21px;font-weight:900;color:var(--red)}
+.add{background:var(--bg);color:#fff;border:none;padding:9px 16px;border-radius:18px;cursor:pointer;font-weight:600}
+.add:hover{background:var(--red)}
+.card.off{opacity:.55}
+.card.off .add{background:#999;cursor:not-allowed}
+.page{background:#fff}
+.page:nth-of-type(even){background:var(--cream)}
+.page .content{max-width:760px;margin:0 auto;font-size:17px;white-space:pre-wrap}
+.page img{max-width:100%;border-radius:14px;margin-top:20px;display:block}
+.contacts{background:var(--bg);color:var(--cream)}
+.contacts h2{color:var(--cream)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;text-align:center}
+.cgrid div{background:rgba(255,255,255,.06);padding:22px;border-radius:14px}
+.cgrid small{display:block;color:var(--gold);text-transform:uppercase;font-size:12px;letter-spacing:1px;margin-bottom:6px}
+footer{background:#0f0804;color:#a08870;text-align:center;padding:22px;font-size:13px}
+/* Drawer */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;display:none}
+.overlay.show{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:#fff;z-index:100;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.show{transform:none}
+.drawer header{padding:18px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.drawer header h3{font-size:20px}
+.x{background:none;border:none;font-size:26px;cursor:pointer;color:var(--muted)}
+.drawer .items{flex:1;overflow:auto;padding:12px 20px}
+.line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f2ebe0}
+.line .n{flex:1;font-weight:600}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:28px;height:28px;border-radius:50%;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:700}
+.drawer form{padding:16px 20px;border-top:1px solid #eee;display:grid;gap:9px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid #ddd;border-radius:10px;font:inherit;font-size:15px}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:900}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+/* Chat */
+.chat-fab{position:fixed;right:20px;bottom:20px;z-index:80;width:60px;height:60px;border-radius:50%;background:var(--red);color:#fff;border:none;font-size:28px;cursor:pointer;box-shadow:0 8px 24px rgba(200,50,30,.45)}
+.chat-fab .dot{position:absolute;top:6px;right:6px;width:14px;height:14px;background:var(--gold);border-radius:50%;display:none}
+.chat{position:fixed;right:20px;bottom:92px;z-index:85;width:min(360px,calc(100% - 40px));height:480px;max-height:70vh;background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden}
+.chat.show{display:flex}
+.chat header{background:var(--bg);color:var(--cream);padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.chat header .x{color:var(--cream)}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--cream)}
+.msg{max-width:80%;padding:9px 13px;border-radius:14px;font-size:14px;white-space:pre-wrap;word-wrap:break-word}
+.msg.client{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:4px}
+.msg.admin{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.msg time{display:block;font-size:10px;opacity:.6;margin-top:3px}
+.chat form{display:flex;gap:6px;padding:10px;border-top:1px solid #eee}
+.chat form button{background:var(--red);color:#fff;border:none;border-radius:10px;padding:0 16px;font-weight:700;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--green);color:#fff;padding:14px 22px;border-radius:12px;z-index:200;font-weight:600;display:none}
+.demo{background:#fff3cd;color:#664d03;text-align:center;font-size:13px;padding:6px}
+@media(max-width:640px){nav{padding:10px 12px;flex-wrap:wrap}.tabs{order:3;width:100%;flex:none}section{padding:50px 16px}h2{font-size:28px}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" style="display:none">Демо-режим: данные хранятся только в этом браузере. Подключите Firebase по README.</div>
+
+<nav>
+  <div class="logo" id="logo">ШАУРМА №1</div>
+  <div class="tabs" id="tabs"></div>
+  <button class="cart-btn" id="openCart">🛒 Корзина<b id="cartCount">0</b></button>
+</nav>
+
+<header class="hero">
+  <div>
+    <h1 id="slogan">Сочная шаурма за 10 минут</h1>
+    <p>Свежее мясо, домашние соусы, доставка по городу</p>
+    <a href="#menu" class="btn btn-red">🌯 Меню</a>
+    <button class="btn btn-ghost" id="heroChat">💬 Написать нам</button>
+  </div>
+</header>
+
+<section id="menu">
+  <div class="wrap">
+    <h2>Наше меню</h2>
+    <div class="grid" id="grid"><p class="empty">Загрузка меню…</p></div>
+  </div>
+</section>
+
+<div id="pages"></div>
+
+<section id="contacts" class="contacts">
+  <div class="wrap">
+    <h2>Контакты</h2>
+    <div class="cgrid">
+      <div><small>📍 Адрес</small><span id="cAddress"></span></div>
+      <div><small>📞 Телефон</small><a id="cPhone" style="color:inherit"></a></div>
+      <div><small>🕒 Часы</small><span id="cHours"></span></div>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 <span id="fName">Шаурма №1</span> · 🔒 HTTPS · <a href="admin.html" style="color:#6b5a48;text-decoration:none">HOWON</a></footer>
+
+<!-- Корзина -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <header><h3>Ваш заказ</h3><button class="x" id="closeCart">×</button></header>
+  <div class="items" id="items"></div>
+  <form id="orderForm">
+    <div class="total"><span>Итого</span><span id="total">0 ₸</span></div>
+    <input name="name" placeholder="Ваше имя" required maxlength="60">
+    <input name="phone" placeholder="Телефон" required maxlength="30" type="tel">
+    <select name="type"><option>Доставка</option><option>Самовывоз</option></select>
+    <input name="address" placeholder="Адрес доставки" maxlength="150">
+    <textarea name="comment" placeholder="Комментарий (без лука, острее…)" rows="2" maxlength="300"></textarea>
+    <button class="btn btn-red" type="submit">Оформить заказ</button>
+  </form>
+</aside>
+
+<!-- Чат -->
+<button class="chat-fab" id="chatFab">💬<span class="dot" id="chatDot"></span></button>
+<div class="chat" id="chat">
+  <header><b>Чат с шаурмичной</b><button class="x" id="closeChat">×</button></header>
+  <div class="msgs" id="msgs"></div>
+  <form id="chatForm"><input id="chatInput" placeholder="Напишите сообщение…" maxlength="500" autocomplete="off"><button>➤</button></form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="store.js"></script>
+<script>
+if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) location.replace("https:" + location.href.slice(5));
+const $ = id => document.getElementById(id);
+if (Store.mode === "demo") $("demo").style.display = "block";
+
+let products = [], cart = {};
+try { cart = JSON.parse(localStorage.getItem("shaurma_cart")) || {}; } catch (e) {}
+const saveCart = () => { try { localStorage.setItem("shaurma_cart", JSON.stringify(cart)); } catch (e) {} renderCart(); };
+const toast = t => { $("toast").textContent = t; $("toast").style.display = "block"; setTimeout(() => $("toast").style.display = "none", 2800); };
+
+// Настройки сайта
+Store.onSettings(s => {
+  $("logo").textContent = s.name || "Шаурма";
+  $("fName").textContent = s.name || "";
+  document.title = s.name || "Шаурма";
+  $("slogan").textContent = s.slogan || "";
+  $("cAddress").textContent = s.address || "";
+  $("cPhone").textContent = s.phone || "";
+  $("cPhone").href = "tel:" + String(s.phone || "").replace(/[^\d+]/g, "");
+  $("cHours").textContent = s.hours || "";
+});
+
+// Меню
+Store.onProducts(list => {
+  products = list;
+  $("grid").innerHTML = list.length ? list.map(p => {
+    const img = safeImg(p.photo);
+    return `<div class="card ${p.available ? "" : "off"}">
+      <div class="img">${img ? `<img src="${esc(img)}" alt="">` : "🌯"}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}${p.available ? "" : `<span class="tag" style="background:#555;color:#fff;left:10px;right:auto">Нет в наличии</span>`}</div>
+      <div class="body"><h3>${esc(p.name)}</h3><p class="desc">${esc(p.desc)}</p>
+      <div class="foot"><span class="price">${money(p.price)}</span>
+      <button class="add" data-id="${esc(p.id)}" ${p.available ? "" : "disabled"}>${p.available ? "В корзину" : "Нет"}</button></div></div></div>`;
+  }).join("") : `<p class="empty">Меню пока пустое</p>`;
+  // Убираем из корзины то, чего больше нет
+  Object.keys(cart).forEach(id => { const p = products.find(x => x.id === id); if (!p || !p.available) delete cart[id]; });
+  renderCart();
+});
+$("grid").addEventListener("click", e => {
+  const b = e.target.closest(".add"); if (!b || b.disabled) return;
+  cart[b.dataset.id] = (cart[b.dataset.id] || 0) + 1; saveCart();
+  b.textContent = "✓ Добавлено"; setTimeout(() => b.textContent = "В корзину", 900);
+});
+
+// Вкладки (созданные в админке)
+Store.onTabs(tabs => {
+  $("tabs").innerHTML = `<a href="#menu">Меню</a>` + tabs.map(t => `<a href="#tab-${esc(t.id)}">${esc(t.title)}</a>`).join("") + `<a href="#contacts">Контакты</a>`;
+  $("pages").innerHTML = tabs.map(t => {
+    const img = safeImg(t.photo);
+    return `<section class="page" id="tab-${esc(t.id)}"><div class="wrap"><h2>${esc(t.title)}</h2>
+      <div class="content">${esc(t.text)}${img ? `<img src="${esc(img)}" alt="">` : ""}</div></div></section>`;
+  }).join("");
+});
+
+// Корзина
+function renderCart() {
+  const ids = Object.keys(cart);
+  let sum = 0, cnt = 0;
+  $("items").innerHTML = ids.length ? ids.map(id => {
+    const p = products.find(x => x.id === id); if (!p) return "";
+    sum += p.price * cart[id]; cnt += cart[id];
+    return `<div class="line"><span class="n">${esc(p.name)}<br><small style="color:var(--muted)">${money(p.price)}</small></span>
+      <span class="qty"><button data-d="-1" data-id="${esc(id)}">−</button>${cart[id]}<button data-d="1" data-id="${esc(id)}">+</button></span></div>`;
+  }).join("") : `<p class="empty">Корзина пуста</p>`;
+  $("total").textContent = money(sum);
+  $("cartCount").textContent = cnt;
+}
+$("items").addEventListener("click", e => {
+  const b = e.target.closest("button[data-d]"); if (!b) return;
+  cart[b.dataset.id] += +b.dataset.d; if (cart[b.dataset.id] <= 0) delete cart[b.dataset.id]; saveCart();
+});
+const openCart = v => { $("drawer").classList.toggle("show", v); $("overlay").classList.toggle("show", v); };
+$("openCart").onclick = () => openCart(true);
+$("closeCart").onclick = $("overlay").onclick = () => openCart(false);
+
+$("orderForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const items = Object.keys(cart).map(id => { const p = products.find(x => x.id === id); return p && { id, name: p.name, price: p.price, qty: cart[id] }; }).filter(Boolean);
+  if (!items.length) return toast("Корзина пуста");
+  if (f.get("type") === "Доставка" && !f.get("address").trim()) return alert("Укажите адрес доставки");
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  try {
+    await Store.placeOrder({
+      items, total: items.reduce((s, i) => s + i.price * i.qty, 0),
+      name: f.get("name").trim(), phone: f.get("phone").trim(), type: f.get("type"),
+      address: f.get("address").trim(), comment: f.get("comment").trim()
+    });
+    cart = {}; saveCart(); e.target.reset(); openCart(false);
+    toast("✅ Заказ принят! Скоро позвоним.");
+  } catch (err) { console.error(err); alert("Не удалось отправить заказ. Позвоните нам."); }
+  btn.disabled = false;
+});
+
+// Чат
+let chatOpen = false, lastCount = -1;
+const openChat = v => { chatOpen = v; $("chat").classList.toggle("show", v); if (v) { $("chatDot").style.display = "none"; $("chatInput").focus(); } };
+$("chatFab").onclick = () => openChat(!chatOpen);
+$("heroChat").onclick = () => openChat(true);
+$("closeChat").onclick = () => openChat(false);
+Store.onMyMessages(msgs => {
+  const box = $("msgs");
+  const greet = `<div class="msg admin">Здравствуйте! 👋 Задайте вопрос — ответим быстро.</div>`;
+  box.innerHTML = greet + msgs.map(m => `<div class="msg ${m.from === "admin" ? "admin" : "client"}">${esc(m.text)}<time>${new Date(m.at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</time></div>`).join("");
+  box.scrollTop = box.scrollHeight;
+  if (lastCount >= 0 && msgs.length > lastCount && msgs[msgs.length - 1].from === "admin" && !chatOpen) $("chatDot").style.display = "block";
+  lastCount = msgs.length;
+});
+$("chatForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = $("chatInput").value.trim(); if (!t) return;
+  $("chatInput").value = "";
+  let name = localStorage.getItem("shaurma_name");
+  if (!name) { name = (prompt("Как вас зовут?") || "Гость").slice(0, 40); try { localStorage.setItem("shaurma_name", name); } catch (e) {} }
+  try { await Store.sendCustomerMsg(t, name); } catch (err) { console.error(err); alert("Сообщение не отправлено"); }
+});
+</script>
+</body>
+</html>
